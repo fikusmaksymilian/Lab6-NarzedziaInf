@@ -1,3 +1,5 @@
+import sys
+
 from src.manager import Manager
 from src.models import Parameters
 
@@ -63,11 +65,26 @@ def display_tenants(manager):
                 print(f"      • {format_currency(transfer.amount_pln):>15}  Date: {transfer.date}  Period: {month_year}")
 
 
+def pokaz_rozliczenie(manager, mieszkanie, rok, miesiac):
+    rozliczenie = manager.get_settlement(mieszkanie, rok, miesiac)
+    if rozliczenie is None:
+        print("Nie ma takiego mieszkania")
+        return
+    print_section_header(f"ROZLICZENIE {mieszkanie} {miesiac}/{rok}")
+    print(f"   Koszty mieszkania: {format_currency(rozliczenie.total_due_pln)}")
+    print_subsection_header("Najemcy")
+    for n in manager.create_tenants_settlements(rozliczenie):
+        print(f"      • {n.tenant:<25} {format_currency(n.total_due_pln):>15}")
+
+
 if __name__ == '__main__':
     parameters = Parameters()
     manager = Manager(parameters)
 
-    display_apartments(manager)
-    display_tenants(manager)
-    
+    if len(sys.argv) == 4:
+        pokaz_rozliczenie(manager, sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
+    else:
+        display_apartments(manager)
+        display_tenants(manager)
+
     print(f"\n{'=' * 70}\n")
