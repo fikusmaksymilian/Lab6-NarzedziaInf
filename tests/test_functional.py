@@ -13,3 +13,14 @@ def test_suma_rozliczen_najemcow():
         suma += n.total_due_pln
     assert suma == pytest.approx(rozliczenie.total_due_pln)
     assert suma == pytest.approx(910.0)
+
+
+def test_dluznicy():
+    manager = Manager(Parameters())
+    assert manager.get_debtors('apart-polanka', 1, 2025) == []
+
+    manager.transfers[0].amount_pln = 1000
+    assert manager.get_debtors('apart-polanka', 1, 2025) == ['Jan Nowak']
+
+    assert len(manager.get_debtors('apart-polanka', 2, 2025)) == 3
+    assert manager.get_debtors('brak', 1, 2025) is None
