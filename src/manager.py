@@ -71,4 +71,17 @@ class Manager:
             )
         for tenant in tenants_in_apartment ] 
     
-    
+    def get_debtors(self, apartment_key, month, year):
+        if apartment_key not in self.apartments:
+            return None
+        dluznicy = []
+        for klucz, najemca in self.tenants.items():
+            if najemca.apartment != apartment_key:
+                continue
+            wplaty = 0.0
+            for przelew in self.transfers:
+                if przelew.tenant == klucz and przelew.settlement_year == year and przelew.settlement_month == month:
+                    wplaty += przelew.amount_pln
+            if wplaty < najemca.rent_pln:
+                dluznicy.append(najemca.name)
+        return dluznicy
